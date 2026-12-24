@@ -1,63 +1,138 @@
-# Pixi.js + React + RundotGameAPI Template
+# Rest In Peace Breakers (RIP)
 
-Start a RUN.game-ready 2D game in minutes. This repo wires up Pixi.js v8, React 19, Tailwind CSS v4, TypeScript, Vite, and the RundotGameAPI SDK so you can focus on vibes, not setup. For more information, see the [RUN.game developer docs](https://series-1.gitbook.io/rundot-docs).
+A 2D game project built using **Pixi.js, React, TypeScript, and the
+RUN.game SDK**.
 
-## What You Need
+**Play the Game:** [Rest In Peace Breakers -- Play on
+RUN.world](https://run.world/braveviking732/rest-in-peace-breakers-rip?analytics_source=profile)
 
-- Node.js 18 or newer and npm
-- The [RUN.game CLI](https://github.com/series-ai/rundot-cli-releases)
-  - macOS/Linux: `curl -fsSL https://github.com/series-ai/rundot-cli-releases/releases/latest/download/install.sh | bash`
-  - Windows: `irm https://github.com/series-ai/rundot-cli-releases/releases/latest/download/install.ps1 | iex`
-  - Verify with `rundot --help`
+**GitHub Repository:**
+[Amazing-Anu16/Rest_In_Peace_Breakers](https://github.com/Amazing-Anu16/Rest_In_Peace_Breakers)
 
-## Get Up and Running
+## About the Project
 
-```bash
+Rest In Peace Breakers (RIP) is a 2D game project developed using the
+RUN.game platform. The project uses Pixi.js for rendering game graphics
+and React for building the user interface.
+
+I started this project using the RUN.game starter template and am
+working on customizing it into my own game. The main idea is to build a
+fun and interactive gaming experience while exploring game development,
+UI design, and API integration.
+
+## Tech Stack
+
+The project uses the following technologies:
+
+-   **Pixi.js v8** -- For 2D graphics and game rendering.
+-   **React 19** -- For building the user interface.
+-   **TypeScript** -- For writing structured and type-safe code.
+-   **Tailwind CSS v4** -- For styling.
+-   **Vite** -- For development and building the application.
+-   **RundotGameAPI SDK** -- For integrating with the RUN.game platform.
+
+## Project Structure
+
+Here is a brief overview of the important files and folders:
+
+``` text
+public/                  # Static assets used in the game
+rundot/                  # RUN.game CLI configuration
+src/
+├── assets/              # Game assets and asset loading
+├── game/                # Pixi.js game logic and scenes
+├── sdk/                 # RUN.game SDK initialization
+├── state/               # Application state management
+├── styles/              # Application styles
+├── ui/                  # React UI components
+└── main.tsx             # Main application entry point
+
+index.html               # Main HTML file
+package.json             # Project dependencies and scripts
+vite.config.ts           # Vite configuration
+tsconfig.json            # TypeScript configuration
+README.md                # Project documentation
+```
+
+## Getting Started
+
+If you want to run this project locally, follow these steps.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+-   Node.js 18 or newer
+-   npm
+-   RUN.game CLI
+
+### Installation
+
+**1. Clone the repository**
+
+``` bash
+git clone https://github.com/Amazing-Anu16/Rest_In_Peace_Breakers.git
+```
+
+**2. Navigate to the project directory**
+
+``` bash
+cd Rest_In_Peace_Breakers
+```
+
+**3. Install dependencies**
+
+``` bash
 npm install
-npm install @series-inc/rundot-game-sdk@latest # optional - grab the latest version of the RUN.game SDK
-rundot login
-rundot init --name <name> --description <description> --build-path dist --orientation Portrait
-npm run dev            # opens the template at http://localhost:5173
 ```
 
-You should see: black cover → loading bar 0→100% → main menu → Play → a bouncing sprite with a HUD counter. That demo scene is yours to replace.
+**4. Start the development server**
 
-When it feels ready:
+``` bash
+npm run dev
+```
 
-```bash
+The application should start at:
+
+``` text
+http://localhost:5173
+```
+
+## Building and Deployment
+
+To create a production build, run:
+
+``` bash
 npm run build
-rundot deploy          # or: npm run deploy
 ```
 
-Before your first deploy, replace `public/thumbnail.jpg` with real game art — **exactly 512×512, JPG**. It's your game's tile on the Explore page; `rundot deploy` rejects wrong dimensions and known placeholder thumbnails.
+To deploy the game to RUN.game, make sure you have installed the
+RUN.game CLI and logged in:
 
-## Where Things Live
-
-```
-index.html               // locked mobile viewport + boot cover (anti-black-screen safety net)
-src/main.tsx             // entry point — the boot sequence, in the order that matters
-src/sdk/runSdk.ts        // SDK init (never throws) + lifecycle registration
-src/state/store.ts       // tiny external store bridging game code <-> React
-src/assets/manifest.ts   // asset list: critical (awaited) / deferred (background)
-src/assets/preload.ts    // warmAssets() via Pixi Assets bundles
-src/game/pixiApp.ts      // Pixi Application factory (DPR cap, transparent canvas)
-src/game/stage.ts        // design-resolution stage — position in design units, not pixels
-src/game/GameCanvas.tsx  // React <-> Pixi boundary; StrictMode-safe mount/destroy
-src/game/demoScene.ts    // throwaway demo scene — replace with your game
-src/ui/                  // React screens: App (phase router), LoadingScreen, MainMenu, Hud
-src/styles/app.css       // Tailwind import, @theme palette, device-frame CSS
-public/                  // small static assets that ship with the app
-public/cdn-assets/       // large assets deployed to the CDN (see its README)
-game.config.json         // generated by rundot init — do not edit manually
+``` bash
+rundot login
+rundot deploy
 ```
 
-## RUN.game Tips
+## RUN.game Resources
 
-- Use `RundotGameAPI.log()` for debug messages so they show up inside the RUN.game host.
-- Need storage, ads, haptics, or CDN helpers? The [RundotGameAPI docs](https://series-1.gitbook.io/rundot-docs) walk through every API with examples.
+I referred to the following resources while setting up the project:
 
-## Need More Guidance?
+-   [RUN.game Developer
+    Documentation](https://series-1.gitbook.io/rundot-docs)
+-   [RUN.game CLI
+    Releases](https://github.com/series-ai/rundot-cli-releases)
 
-- SDK + platform docs: <https://series-1.gitbook.io/rundot-docs>
-- CLI help: `rundot --help`
-- Jump into `src/game/demoScene.ts` to start remixing. Have fun ⚡️
+## What I Learned
+
+Through this project, I am getting hands-on experience with:
+
+-   Building 2D games using Pixi.js.
+-   Connecting React components with a game rendering engine.
+-   Working with TypeScript and modern frontend tools.
+-   Understanding SDK integration and game lifecycle management.
+-   Building and deploying applications on the RUN.game platform.
+
+------------------------------------------------------------------------
+
+**Thanks for checking out Rest In Peace Breakers (RIP)!**
