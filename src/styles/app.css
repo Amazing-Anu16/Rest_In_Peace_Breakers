@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+    /* ADAPT: game palette — these become Tailwind utilities (bg-primary,
+       text-primary, bg-surface, ...). Add the game's full palette here. */
+    --color-primary: #22c55e;
+    --color-surface: #1a0f2b;
+}
+
+/* ---------------------------------------------------------------------------
+   Viewport + device frame — the pattern production RUN games use. The app is a
+   centered portrait column: full-width on phones, letterboxed 9:16 on
+   desktop/landscape, page scroll and zoom fully locked.
+--------------------------------------------------------------------------- */
+
+:root {
+    --game-w: 100vw;
+    /* The RUN host already pads below its native header, so we deliberately
+       do NOT use env(safe-area-inset-top) — it double-pads on Android.
+       Consume via the pt-safe-top utility below. */
+    --safe-top: 0px;
+}
+
+@media (orientation: landscape) {
+    /* ADAPT: 9/16 assumes a portrait game (game.config orientation:
+       "portrait"). For a landscape game, drop this override and set
+       "orientation": "landscape" in game.config.prod.json instead. */
+    :root {
+        --game-w: min(100vw, calc(100dvh * 9 / 16));
+    }
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #000; /* letterbox bars */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+    position: fixed;
+    inset: 0;
+}
+
+/* The device frame every screen renders inside (see ui/App.jsx). */
+#app-frame {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--game-w);
+    overflow: hidden;
+}
+
+/* Safe-area utilities. Bottom uses the real env inset (home indicator);
+   top uses --safe-top per the note above. */
+@utility pt-safe-top {
+    padding-top: calc(0.5rem + var(--safe-top));
+}
+@utility pb-safe-bottom {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+
+/* ---- Gothic UI ---- */
+.gothic { font-family: 'Pirata One', 'Cinzel', Georgia, 'Times New Roman', serif; letter-spacing: 0.04em; }
+.stone {
+    background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 14px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 26px),
+        linear-gradient(#3a3846, #25232f);
+    border: 2px solid #0c0a10;
+    box-shadow: inset 0 0 0 1px #5d5a70, inset 0 -6px 10px rgba(0,0,0,.45), 0 2px 4px #000;
+}
+.parchment {
+    background: radial-gradient(circle at 50% 40%, #e6d3a6, #c7ad78 80%);
+    border: 2px solid #3b2a17;
+    box-shadow: inset 0 0 8px rgba(80,50,20,.6);
+}
+.iron-frame {
+    border: 10px solid #17141d;
+    border-image: none;
+    box-shadow: inset 0 0 0 2px #5a5570, inset 0 0 0 5px #0a080e, inset 0 0 26px 6px #000;
+}
+@keyframes candle { 0%,100% { transform: scale(1) rotate(-2deg); filter: brightness(1);} 50% { transform: scale(1.08) rotate(2deg); filter: brightness(1.4);} }
+.candle { animation: candle 1.3s ease-in-out infinite; text-shadow: 0 0 10px #ffb43a; }
+@keyframes mistrise { 0% { transform: translateY(14px) scale(1); opacity: 0; } 40% { opacity: .55; } 100% { transform: translateY(-26px) scale(1.4); opacity: 0; } }
+.mist-puff { position: absolute; bottom: 0; width: 60px; height: 30px; border-radius: 50%; background: radial-gradient(#cfe0f5aa, transparent 70%); animation: mistrise 4s ease-out infinite; pointer-events: none; }
+@keyframes runeglow { 0%,100% { text-shadow: 0 0 4px #22d3ee; opacity:.7;} 50% { text-shadow: 0 0 12px #67e8f9; opacity:1; } }
+.rune { color: #67e8f9; animation: runeglow 2s ease-in-out infinite; }
+@keyframes vial { 0%,100% { filter: drop-shadow(0 0 3px #2dd4bf);} 50% { filter: drop-shadow(0 0 9px #5eead4);} }
+.vial { animation: vial 2s ease-in-out infinite; }
+
+@keyframes drift { 0% { transform: translateX(-12%); } 100% { transform: translateX(12%); } }
+.mist-band { position: absolute; left: -20%; width: 140%; height: 110px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(190,205,235,.22), transparent 70%); animation: drift 14s ease-in-out infinite alternate; pointer-events: none; }
+.bone-btn { position: relative; background: linear-gradient(#2a1f33, #130c1b); border: 6px solid #d8cfae; border-radius: 18px; box-shadow: inset 0 0 0 3px #7a6d4f, inset 0 0 18px #000, 0 0 18px #4ade8040, 0 4px 8px #000; color: #e9f7d6; }
+.bone-btn:active { transform: scale(.97); }
+@keyframes logoPulse { 0%,100% { filter: drop-shadow(0 0 6px #4ade80aa); } 50% { filter: drop-shadow(0 0 16px #5eead4cc); } }
+.logo-glow { animation: logoPulse 3s ease-in-out infinite; }
