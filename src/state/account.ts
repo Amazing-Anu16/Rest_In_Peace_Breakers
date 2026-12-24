@@ -22,14 +22,28 @@ export interface UserRow {
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
 const rowKey = (username: string) => `users_${username}`;
+const legacyAccountKey = (username: string) => `acct_${username}`;
+
+function validProgress(level: unknown, shards: unknown, tiers: unknown): boolean {
+    return typeof level === 'number' && Number.isSafeInteger(level) && level >= 1 && level <= 25
+        && typeof shards === 'number' && Number.isSafeInteger(shards) && shards >= 0
+        && typeof tiers === 'object' && tiers !== null && !Array.isArray(tiers)
+        && Object.values(tiers).every((tier) => typeof tier === 'number' && Number.isInteger(tier) && tier >= 0 && tier <= 10);
+}
 
 /* ---------------- Users table API ---------------- */
 export const Users = {
     /** Query: find a row by its unique username. */
     async find(username: string): Promise<UserRow | null> {
         const raw = await RundotGameAPI.appStorage.getItem(rowKey(username));
-        if (!raw) return null;
-        try { return JSON.parse(raw) as UserRow; } catch { return null; }
+        if (raw === null) return null;
+        const row = JSON.parse(raw) as UserRow;
+        if (!row || row.username !== username || typeof row.password !== 'string'
+            || typeof row.upgrades !== 'string'
+            || !validProgress(row.max_level_unlocked, row.soul_shards, JSON.parse(row.upgrades))) {
+            throw new Error('Unreadable account record');
+        }
+        return row;
     },
     /** Insert a row. The unique constraint is enforced atomically; returns false if the username already exists. */
     async insert(row: UserRow): Promise<boolean> {
@@ -100,7 +114,9 @@ export async function createAccount(rawUser: string, password: string): Promise<
     if (!username) return { ok: false, error: 'Username must be 3-16 letters, numbers, _ or -.' };
     if (password.length < 4) return { ok: false, error: 'Password must be at least 4 characters.' };
     try {
-        if (await Users.find(username)) return { ok: false, error: 'Username taken' };
+        if (await Users.find(username) || await RundotGameAPI.appStorage.getItem(legacyAccountKey(username))) {
+            return { ok: false, error: 'Username taken' };
+        }
         const row: UserRow = {
             username,
             password: await encodePassword(password),
@@ -122,8 +138,42 @@ export async function logIn(rawUser: string, password: string): Promise<AuthResu
     if (!username || !password) return bad;
     try {
         const row = await Users.find(username);
-        if (!row || !(await passwordMatches(row.password, password))) return bad;
-        activate(row); // fetches max_level_unlocked + soul_shards into memory
+        if (row) {
+            if (!(await passwordMatches(row.password, password))) return bad;
+            activate(row);
+            return { ok: true };
+        }
+
+        // Migrate only after successful verification and a valid legacy save read.
+        const rawAccount = await RundotGameAPI.appStorage.getItem(legacyAccountKey(username));
+        if (rawAccount === null) return bad;
+        const legacy = JSON.parse(rawAccount) as { id: string; salt: string; hash: string };
+        if (!legacy || typeof legacy.id !== 'string' || !/^[a-z0-9-]{1,64}$/i.test(legacy.id)
+            || typeof legacy.salt !== 'string' || typeof legacy.hash !== 'string') {
+            throw new Error('Unreadable legacy account');
+        }
+        const credential = `${legacy.salt}:${legacy.hash}`;
+        if (!(await passwordMatches(credential, password))) return bad;
+        const rawProfile = await RundotGameAPI.appStorage.getItem(`profile_${legacy.id}`);
+        const profile = rawProfile === null ? null : JSON.parse(rawProfile) as MetaState;
+        if (!profile || !validProgress(profile.highestLevel, profile.shards, profile.tiers)) {
+            return { ok: false, error: 'Your previous progress could not be loaded. No progress was reset.' };
+        }
+        const migrated: UserRow = {
+            username,
+            password: credential,
+            max_level_unlocked: profile.highestLevel,
+            soul_shards: profile.shards,
+            upgrades: JSON.stringify(profile.tiers),
+        };
+        if (await Users.insert(migrated)) {
+            activate(migrated);
+            return { ok: true };
+        }
+        // Another sign-in may have migrated first. Never overwrite that row.
+        const latest = await Users.find(username);
+        if (!latest || !(await passwordMatches(latest.password, password))) return bad;
+        activate(latest);
         return { ok: true };
     } catch {
         return { ok: false, error: NET_ERROR };
